@@ -1,0 +1,154 @@
+{
+  "question": "看一下本月产品品类客单价",
+  "elapsed_ms": 0.79,
+  "estimated_total_tokens": 734,
+  "steps": [
+    {
+      "agent": "PlannerAgent",
+      "input": "看一下本月产品品类客单价",
+      "output": {
+        "original_question": "看一下本月产品品类客单价",
+        "metrics": [
+          "avg_order_value"
+        ],
+        "dimensions": [
+          "product_category",
+          "product_category"
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 13,
+      "estimated_output_tokens": 56
+    },
+    {
+      "agent": "DomainMapperAgent",
+      "input": {
+        "original_question": "看一下本月产品品类客单价",
+        "metrics": [
+          "avg_order_value"
+        ],
+        "dimensions": [
+          "product_category",
+          "product_category"
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "avg_order_value",
+            "expression": "SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0)",
+            "description": "Average paid revenue per order."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          },
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          }
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 56,
+      "estimated_output_tokens": 119
+    },
+    {
+      "agent": "SQLAgent",
+      "input": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "avg_order_value",
+            "expression": "SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0)",
+            "description": "Average paid revenue per order."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          },
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          }
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": "SELECT\n    category_name AS product_category,\n    category_name AS product_category,\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY category_name, category_name\nORDER BY avg_order_value DESC;",
+      "estimated_input_tokens": 119,
+      "estimated_output_tokens": 71
+    },
+    {
+      "agent": "ValidatorAgent",
+      "input": "SELECT\n    category_name AS product_category,\n    category_name AS product_category,\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY category_name, category_name\nORDER BY avg_order_value DESC;",
+      "output": {
+        "ok": true,
+        "messages": [
+          "SQL passed read-only and domain guardrail checks."
+        ]
+      },
+      "estimated_input_tokens": 71,
+      "estimated_output_tokens": 19
+    },
+    {
+      "agent": "ExecutorAgent",
+      "input": "SELECT\n    category_name AS product_category,\n    category_name AS product_category,\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY category_name, category_name\nORDER BY avg_order_value DESC;",
+      "output": [
+        {
+          "product_category": "企业软件",
+          "avg_order_value": 54460.0
+        },
+        {
+          "product_category": "数据服务",
+          "avg_order_value": 48700.0
+        },
+        {
+          "product_category": "智能硬件",
+          "avg_order_value": 27916.666666666668
+        }
+      ],
+      "estimated_input_tokens": 71,
+      "estimated_output_tokens": 55
+    },
+    {
+      "agent": "ReportAgent",
+      "input": [
+        {
+          "product_category": "企业软件",
+          "avg_order_value": 54460.0
+        },
+        {
+          "product_category": "数据服务",
+          "avg_order_value": 48700.0
+        },
+        {
+          "product_category": "智能硬件",
+          "avg_order_value": 27916.666666666668
+        }
+      ],
+      "output": "本次问题为：看一下本月产品品类客单价。当前统计 avg_order_value 为 54460.0。",
+      "estimated_input_tokens": 55,
+      "estimated_output_tokens": 29
+    }
+  ]
+}

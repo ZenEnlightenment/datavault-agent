@@ -1,0 +1,142 @@
+{
+  "question": "分析上月各渠道销售额",
+  "elapsed_ms": 0.93,
+  "estimated_total_tokens": 528,
+  "steps": [
+    {
+      "agent": "PlannerAgent",
+      "input": "分析上月各渠道销售额",
+      "output": {
+        "original_question": "分析上月各渠道销售额",
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "channel"
+        ],
+        "time_range": "previous_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 11,
+      "estimated_output_tokens": 45
+    },
+    {
+      "agent": "DomainMapperAgent",
+      "input": {
+        "original_question": "分析上月各渠道销售额",
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "channel"
+        ],
+        "time_range": "previous_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "revenue",
+            "expression": "SUM(gmv)",
+            "description": "Paid gross merchandise value after cancellations are removed."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "channel",
+            "column": "channel_name",
+            "description": "Customer acquisition channel."
+          }
+        ],
+        "time_range": "previous_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 45,
+      "estimated_output_tokens": 93
+    },
+    {
+      "agent": "SQLAgent",
+      "input": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "revenue",
+            "expression": "SUM(gmv)",
+            "description": "Paid gross merchandise value after cancellations are removed."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "channel",
+            "column": "channel_name",
+            "description": "Customer acquisition channel."
+          }
+        ],
+        "time_range": "previous_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": "SELECT\n    channel_name AS channel,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-04-01'\nGROUP BY channel_name\nORDER BY revenue DESC;",
+      "estimated_input_tokens": 93,
+      "estimated_output_tokens": 41
+    },
+    {
+      "agent": "ValidatorAgent",
+      "input": "SELECT\n    channel_name AS channel,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-04-01'\nGROUP BY channel_name\nORDER BY revenue DESC;",
+      "output": {
+        "ok": true,
+        "messages": [
+          "SQL passed read-only and domain guardrail checks."
+        ]
+      },
+      "estimated_input_tokens": 41,
+      "estimated_output_tokens": 19
+    },
+    {
+      "agent": "ExecutorAgent",
+      "input": "SELECT\n    channel_name AS channel,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-04-01'\nGROUP BY channel_name\nORDER BY revenue DESC;",
+      "output": [
+        {
+          "channel": "官网",
+          "revenue": 298200.0
+        },
+        {
+          "channel": "生态伙伴",
+          "revenue": 202300.0
+        },
+        {
+          "channel": "代理商",
+          "revenue": 164400.0
+        }
+      ],
+      "estimated_input_tokens": 41,
+      "estimated_output_tokens": 37
+    },
+    {
+      "agent": "ReportAgent",
+      "input": [
+        {
+          "channel": "官网",
+          "revenue": 298200.0
+        },
+        {
+          "channel": "生态伙伴",
+          "revenue": 202300.0
+        },
+        {
+          "channel": "代理商",
+          "revenue": 164400.0
+        }
+      ],
+      "output": "本次问题为：分析上月各渠道销售额。当前统计 revenue 为 298200.0。",
+      "estimated_input_tokens": 37,
+      "estimated_output_tokens": 25
+    }
+  ]
+}

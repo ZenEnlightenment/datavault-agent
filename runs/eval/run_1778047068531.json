@@ -1,0 +1,150 @@
+{
+  "question": "本月产品收入和同比情况",
+  "elapsed_ms": 0.62,
+  "estimated_total_tokens": 579,
+  "steps": [
+    {
+      "agent": "PlannerAgent",
+      "input": "本月产品收入和同比情况",
+      "output": {
+        "original_question": "本月产品收入和同比情况",
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "product_category"
+        ],
+        "time_range": "current_month",
+        "comparisons": [
+          "year_over_year"
+        ],
+        "filters": {}
+      },
+      "estimated_input_tokens": 12,
+      "estimated_output_tokens": 52
+    },
+    {
+      "agent": "DomainMapperAgent",
+      "input": {
+        "original_question": "本月产品收入和同比情况",
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "product_category"
+        ],
+        "time_range": "current_month",
+        "comparisons": [
+          "year_over_year"
+        ],
+        "filters": {}
+      },
+      "output": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "revenue",
+            "expression": "SUM(gmv)",
+            "description": "Paid gross merchandise value after cancellations are removed."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          }
+        ],
+        "time_range": "current_month",
+        "comparisons": [
+          "year_over_year"
+        ],
+        "filters": {}
+      },
+      "estimated_input_tokens": 52,
+      "estimated_output_tokens": 96
+    },
+    {
+      "agent": "SQLAgent",
+      "input": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "revenue",
+            "expression": "SUM(gmv)",
+            "description": "Paid gross merchandise value after cancellations are removed."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          }
+        ],
+        "time_range": "current_month",
+        "comparisons": [
+          "year_over_year"
+        ],
+        "filters": {}
+      },
+      "output": "SELECT\n    category_name AS product_category,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY category_name\nORDER BY revenue DESC;",
+      "estimated_input_tokens": 96,
+      "estimated_output_tokens": 44
+    },
+    {
+      "agent": "ValidatorAgent",
+      "input": "SELECT\n    category_name AS product_category,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY category_name\nORDER BY revenue DESC;",
+      "output": {
+        "ok": true,
+        "messages": [
+          "SQL passed read-only and domain guardrail checks."
+        ]
+      },
+      "estimated_input_tokens": 44,
+      "estimated_output_tokens": 19
+    },
+    {
+      "agent": "ExecutorAgent",
+      "input": "SELECT\n    category_name AS product_category,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY category_name\nORDER BY revenue DESC;",
+      "output": [
+        {
+          "product_category": "企业软件",
+          "revenue": 272300.0
+        },
+        {
+          "product_category": "智能硬件",
+          "revenue": 167500.0
+        },
+        {
+          "product_category": "数据服务",
+          "revenue": 146100.0
+        }
+      ],
+      "estimated_input_tokens": 44,
+      "estimated_output_tokens": 47
+    },
+    {
+      "agent": "ReportAgent",
+      "input": [
+        {
+          "product_category": "企业软件",
+          "revenue": 272300.0
+        },
+        {
+          "product_category": "智能硬件",
+          "revenue": 167500.0
+        },
+        {
+          "product_category": "数据服务",
+          "revenue": 146100.0
+        }
+      ],
+      "output": "本次问题为：本月产品收入和同比情况。当前统计 revenue 为 272300.0。",
+      "estimated_input_tokens": 47,
+      "estimated_output_tokens": 26
+    }
+  ]
+}

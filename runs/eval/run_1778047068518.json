@@ -1,0 +1,154 @@
+{
+  "question": "今年产品品类订单数是多少",
+  "elapsed_ms": 0.84,
+  "estimated_total_tokens": 648,
+  "steps": [
+    {
+      "agent": "PlannerAgent",
+      "input": "今年产品品类订单数是多少",
+      "output": {
+        "original_question": "今年产品品类订单数是多少",
+        "metrics": [
+          "orders"
+        ],
+        "dimensions": [
+          "product_category",
+          "product_category"
+        ],
+        "time_range": "current_year",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 13,
+      "estimated_output_tokens": 54
+    },
+    {
+      "agent": "DomainMapperAgent",
+      "input": {
+        "original_question": "今年产品品类订单数是多少",
+        "metrics": [
+          "orders"
+        ],
+        "dimensions": [
+          "product_category",
+          "product_category"
+        ],
+        "time_range": "current_year",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "orders",
+            "expression": "COUNT(DISTINCT order_id)",
+            "description": "Number of paid orders."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          },
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          }
+        ],
+        "time_range": "current_year",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 54,
+      "estimated_output_tokens": 109
+    },
+    {
+      "agent": "SQLAgent",
+      "input": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "orders",
+            "expression": "COUNT(DISTINCT order_id)",
+            "description": "Number of paid orders."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          },
+          {
+            "name": "product_category",
+            "column": "category_name",
+            "description": "Product category."
+          }
+        ],
+        "time_range": "current_year",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": "SELECT\n    category_name AS product_category,\n    category_name AS product_category,\n    COUNT(DISTINCT order_id) AS orders\nFROM mart_sales_orders\nWHERE paid_at >= '2026-01-01'\nGROUP BY category_name, category_name\nORDER BY orders DESC;",
+      "estimated_input_tokens": 109,
+      "estimated_output_tokens": 61
+    },
+    {
+      "agent": "ValidatorAgent",
+      "input": "SELECT\n    category_name AS product_category,\n    category_name AS product_category,\n    COUNT(DISTINCT order_id) AS orders\nFROM mart_sales_orders\nWHERE paid_at >= '2026-01-01'\nGROUP BY category_name, category_name\nORDER BY orders DESC;",
+      "output": {
+        "ok": true,
+        "messages": [
+          "SQL passed read-only and domain guardrail checks."
+        ]
+      },
+      "estimated_input_tokens": 61,
+      "estimated_output_tokens": 19
+    },
+    {
+      "agent": "ExecutorAgent",
+      "input": "SELECT\n    category_name AS product_category,\n    category_name AS product_category,\n    COUNT(DISTINCT order_id) AS orders\nFROM mart_sales_orders\nWHERE paid_at >= '2026-01-01'\nGROUP BY category_name, category_name\nORDER BY orders DESC;",
+      "output": [
+        {
+          "product_category": "智能硬件",
+          "orders": 8
+        },
+        {
+          "product_category": "企业软件",
+          "orders": 7
+        },
+        {
+          "product_category": "数据服务",
+          "orders": 5
+        }
+      ],
+      "estimated_input_tokens": 61,
+      "estimated_output_tokens": 41
+    },
+    {
+      "agent": "ReportAgent",
+      "input": [
+        {
+          "product_category": "智能硬件",
+          "orders": 8
+        },
+        {
+          "product_category": "企业软件",
+          "orders": 7
+        },
+        {
+          "product_category": "数据服务",
+          "orders": 5
+        }
+      ],
+      "output": "本次问题为：今年产品品类订单数是多少。当前统计 orders 为 8。",
+      "estimated_input_tokens": 41,
+      "estimated_output_tokens": 25
+    }
+  ]
+}

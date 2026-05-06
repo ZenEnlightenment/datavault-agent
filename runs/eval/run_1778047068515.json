@@ -1,0 +1,142 @@
+{
+  "question": "统计本月不同地区收入",
+  "elapsed_ms": 0.64,
+  "estimated_total_tokens": 542,
+  "steps": [
+    {
+      "agent": "PlannerAgent",
+      "input": "统计本月不同地区收入",
+      "output": {
+        "original_question": "统计本月不同地区收入",
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 11,
+      "estimated_output_tokens": 45
+    },
+    {
+      "agent": "DomainMapperAgent",
+      "input": {
+        "original_question": "统计本月不同地区收入",
+        "metrics": [
+          "revenue"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "revenue",
+            "expression": "SUM(gmv)",
+            "description": "Paid gross merchandise value after cancellations are removed."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "region",
+            "column": "region_name",
+            "description": "Sales region."
+          }
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 45,
+      "estimated_output_tokens": 88
+    },
+    {
+      "agent": "SQLAgent",
+      "input": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "revenue",
+            "expression": "SUM(gmv)",
+            "description": "Paid gross merchandise value after cancellations are removed."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "region",
+            "column": "region_name",
+            "description": "Sales region."
+          }
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": "SELECT\n    region_name AS region,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY region_name\nORDER BY revenue DESC;",
+      "estimated_input_tokens": 88,
+      "estimated_output_tokens": 40
+    },
+    {
+      "agent": "ValidatorAgent",
+      "input": "SELECT\n    region_name AS region,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY region_name\nORDER BY revenue DESC;",
+      "output": {
+        "ok": true,
+        "messages": [
+          "SQL passed read-only and domain guardrail checks."
+        ]
+      },
+      "estimated_input_tokens": 40,
+      "estimated_output_tokens": 19
+    },
+    {
+      "agent": "ExecutorAgent",
+      "input": "SELECT\n    region_name AS region,\n    SUM(gmv) AS revenue\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY region_name\nORDER BY revenue DESC;",
+      "output": [
+        {
+          "region": "华东",
+          "revenue": 272200.0
+        },
+        {
+          "region": "华南",
+          "revenue": 213700.0
+        },
+        {
+          "region": "华北",
+          "revenue": 100000.0
+        }
+      ],
+      "estimated_input_tokens": 40,
+      "estimated_output_tokens": 33
+    },
+    {
+      "agent": "ReportAgent",
+      "input": [
+        {
+          "region": "华东",
+          "revenue": 272200.0
+        },
+        {
+          "region": "华南",
+          "revenue": 213700.0
+        },
+        {
+          "region": "华北",
+          "revenue": 100000.0
+        }
+      ],
+      "output": "本次问题为：统计本月不同地区收入。真实 SQLite 样例数据查询显示，华东排名第一，revenue 为 272200.0。建议优先复盘领先分组的渠道、品类和区域结构。",
+      "estimated_input_tokens": 33,
+      "estimated_output_tokens": 60
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "question": "看一下本月渠道客单价排名",
+  "elapsed_ms": 0.75,
+  "estimated_total_tokens": 614,
+  "steps": [
+    {
+      "agent": "PlannerAgent",
+      "input": "看一下本月渠道客单价排名",
+      "output": {
+        "original_question": "看一下本月渠道客单价排名",
+        "metrics": [
+          "avg_order_value"
+        ],
+        "dimensions": [
+          "channel"
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 13,
+      "estimated_output_tokens": 49
+    },
+    {
+      "agent": "DomainMapperAgent",
+      "input": {
+        "original_question": "看一下本月渠道客单价排名",
+        "metrics": [
+          "avg_order_value"
+        ],
+        "dimensions": [
+          "channel"
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "avg_order_value",
+            "expression": "SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0)",
+            "description": "Average paid revenue per order."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "channel",
+            "column": "channel_name",
+            "description": "Customer acquisition channel."
+          }
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 49,
+      "estimated_output_tokens": 97
+    },
+    {
+      "agent": "SQLAgent",
+      "input": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "avg_order_value",
+            "expression": "SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0)",
+            "description": "Average paid revenue per order."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "channel",
+            "column": "channel_name",
+            "description": "Customer acquisition channel."
+          }
+        ],
+        "time_range": "current_month",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": "SELECT\n    channel_name AS channel,\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY channel_name\nORDER BY avg_order_value DESC;",
+      "estimated_input_tokens": 97,
+      "estimated_output_tokens": 54
+    },
+    {
+      "agent": "ValidatorAgent",
+      "input": "SELECT\n    channel_name AS channel,\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY channel_name\nORDER BY avg_order_value DESC;",
+      "output": {
+        "ok": true,
+        "messages": [
+          "SQL passed read-only and domain guardrail checks."
+        ]
+      },
+      "estimated_input_tokens": 54,
+      "estimated_output_tokens": 19
+    },
+    {
+      "agent": "ExecutorAgent",
+      "input": "SELECT\n    channel_name AS channel,\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-01'\nGROUP BY channel_name\nORDER BY avg_order_value DESC;",
+      "output": [
+        {
+          "channel": "生态伙伴",
+          "avg_order_value": 57866.666666666664
+        },
+        {
+          "channel": "官网",
+          "avg_order_value": 39771.42857142857
+        },
+        {
+          "channel": "代理商",
+          "avg_order_value": 33475.0
+        }
+      ],
+      "estimated_input_tokens": 54,
+      "estimated_output_tokens": 48
+    },
+    {
+      "agent": "ReportAgent",
+      "input": [
+        {
+          "channel": "生态伙伴",
+          "avg_order_value": 57866.666666666664
+        },
+        {
+          "channel": "官网",
+          "avg_order_value": 39771.42857142857
+        },
+        {
+          "channel": "代理商",
+          "avg_order_value": 33475.0
+        }
+      ],
+      "output": "本次问题为：看一下本月渠道客单价排名。当前统计 avg_order_value 为 57866.666666666664。",
+      "estimated_input_tokens": 48,
+      "estimated_output_tokens": 32
+    }
+  ]
+}

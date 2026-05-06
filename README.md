@@ -1,8 +1,8 @@
 # DataVault Agent
 
-DataVault Agent is a runnable AI-agent project for enterprise data analysis workflows. It turns a business question in natural language into a validated query plan, SQL, SQLite execution result, trace log, token estimate, and readable business summary.
+DataVault Agent is an enterprise data-analysis Agent system for natural-language business intelligence. It turns ambiguous business questions into grounded metric definitions, validated SQL, SQLite execution results, Agent trace logs, token-consumption projections, and analyst-style conclusions.
 
-The project is designed as a portfolio artifact for AI/Agent capability evaluation: it demonstrates long-chain reasoning, domain profile grounding, multi-agent collaboration, validation, and testable output.
+The project is designed as a portfolio artifact for AI/Agent capability evaluation. It demonstrates long-chain reasoning, multi-agent collaboration, domain profile grounding, deterministic guardrails, batch evaluation, and a realistic token consumption model for production LLM deployment.
 
 ## Pain Point
 
@@ -12,31 +12,41 @@ Business teams often rely on data analysts for repeated SQL requests, metric def
 - Different teams use inconsistent metric definitions.
 - Analysts spend too much time on repetitive data extraction instead of higher-value analysis.
 
-DataVault Agent addresses this by using a grounded domain profile to map natural language questions to trusted business metrics, dimensions, filters, and SQL.
+DataVault Agent addresses this by using grounded domain profiles, repeatable Agent traces, SQL safety checks, and evaluation reports that can be audited by data, engineering, and business teams.
 
 ## Agent Flow
 
 ```mermaid
 flowchart LR
     A["User question"] --> B["Planner Agent"]
-    B --> C["Domain Mapper"]
+    B --> C["Domain Mapper Agent"]
     C --> D["Query Spec Builder"]
     D --> E["SQL Agent"]
     E --> F["Validator Agent"]
-    F --> G["Executor"]
+    F --> G["SQLite Executor Agent"]
     G --> H["Report Agent"]
+    H --> I["Evaluation & Token Projection"]
 ```
 
 ## What It Demonstrates
 
 - Long-chain reasoning from question parsing to final answer.
-- Multi-agent decomposition across planning, SQL generation, validation, execution, and reporting.
+- Multi-agent decomposition across planning, domain mapping, SQL generation, validation, execution, reporting, and evaluation.
 - Domain profile grounding to reduce hallucinated fields and metric definitions.
 - Guardrails that reject unknown metrics, dimensions, and unsafe SQL.
 - Local SQLite execution over sample order data instead of a pure mock.
 - Agent trace logs with per-step token estimation and latency.
-- Batch evaluation report with measurable hit rates and validation rates.
+- Batch evaluation report with measurable hit rates, validation rates, latency, and projected LLM token consumption.
+- Production token projection model for high-volume business usage.
 - Testable behavior with example unit tests.
+
+## Complexity Highlights
+
+- 7-stage Agent pipeline: Planner, Domain Mapper, Query Spec, SQL Generator, Validator, Executor, Reporter.
+- Domain contract: metrics, dimensions, table, date guardrails, and allowed filters are defined outside the prompt in `configs/sales_domain.yaml`.
+- Evaluation set: 30 representative business questions covering regional analysis, channel analysis, category analysis, order volume, revenue, average order value, time windows, and comparison-style prompts.
+- Observability: each run writes `runs/*.json` with Agent inputs, outputs, latency, and estimated local trace tokens.
+- Token planning: `reports/token_projection_report.md` estimates production LLM usage from per-query Agent stages and daily request volume.
 
 ## Quick Start
 
@@ -80,9 +90,10 @@ This creates:
 
 - `reports/eval_report.json`
 - `reports/eval_report.md`
+- `reports/token_projection_report.md`
 - `runs/eval/*.json` Agent trace files
 
-The report includes metric hit rate, dimension hit rate, SQL validation pass rate, average latency, and estimated token usage.
+The report includes metric hit rate, dimension hit rate, SQL validation pass rate, average latency, local trace tokens, and projected LLM token usage.
 
 ## Run Tests
 

@@ -1,0 +1,142 @@
+{
+  "question": "统计本周各区域订单",
+  "elapsed_ms": 0.62,
+  "estimated_total_tokens": 522,
+  "steps": [
+    {
+      "agent": "PlannerAgent",
+      "input": "统计本周各区域订单",
+      "output": {
+        "original_question": "统计本周各区域订单",
+        "metrics": [
+          "orders"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_range": "current_week",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 10,
+      "estimated_output_tokens": 43
+    },
+    {
+      "agent": "DomainMapperAgent",
+      "input": {
+        "original_question": "统计本周各区域订单",
+        "metrics": [
+          "orders"
+        ],
+        "dimensions": [
+          "region"
+        ],
+        "time_range": "current_week",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "orders",
+            "expression": "COUNT(DISTINCT order_id)",
+            "description": "Number of paid orders."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "region",
+            "column": "region_name",
+            "description": "Sales region."
+          }
+        ],
+        "time_range": "current_week",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 43,
+      "estimated_output_tokens": 82
+    },
+    {
+      "agent": "SQLAgent",
+      "input": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "orders",
+            "expression": "COUNT(DISTINCT order_id)",
+            "description": "Number of paid orders."
+          }
+        ],
+        "dimensions": [
+          {
+            "name": "region",
+            "column": "region_name",
+            "description": "Sales region."
+          }
+        ],
+        "time_range": "current_week",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": "SELECT\n    region_name AS region,\n    COUNT(DISTINCT order_id) AS orders\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-04'\nGROUP BY region_name\nORDER BY orders DESC;",
+      "estimated_input_tokens": 82,
+      "estimated_output_tokens": 44
+    },
+    {
+      "agent": "ValidatorAgent",
+      "input": "SELECT\n    region_name AS region,\n    COUNT(DISTINCT order_id) AS orders\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-04'\nGROUP BY region_name\nORDER BY orders DESC;",
+      "output": {
+        "ok": true,
+        "messages": [
+          "SQL passed read-only and domain guardrail checks."
+        ]
+      },
+      "estimated_input_tokens": 44,
+      "estimated_output_tokens": 19
+    },
+    {
+      "agent": "ExecutorAgent",
+      "input": "SELECT\n    region_name AS region,\n    COUNT(DISTINCT order_id) AS orders\nFROM mart_sales_orders\nWHERE paid_at >= '2026-05-04'\nGROUP BY region_name\nORDER BY orders DESC;",
+      "output": [
+        {
+          "region": "华南",
+          "orders": 3
+        },
+        {
+          "region": "华东",
+          "orders": 3
+        },
+        {
+          "region": "华北",
+          "orders": 2
+        }
+      ],
+      "estimated_input_tokens": 44,
+      "estimated_output_tokens": 27
+    },
+    {
+      "agent": "ReportAgent",
+      "input": [
+        {
+          "region": "华南",
+          "orders": 3
+        },
+        {
+          "region": "华东",
+          "orders": 3
+        },
+        {
+          "region": "华北",
+          "orders": 2
+        }
+      ],
+      "output": "本次问题为：统计本周各区域订单。真实 SQLite 样例数据查询显示，华南排名第一，orders 为 3。建议优先复盘领先分组的渠道、品类和区域结构。",
+      "estimated_input_tokens": 27,
+      "estimated_output_tokens": 57
+    }
+  ]
+}

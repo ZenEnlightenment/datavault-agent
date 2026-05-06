@@ -1,0 +1,108 @@
+{
+  "question": "统计今年客单价",
+  "elapsed_ms": 0.79,
+  "estimated_total_tokens": 416,
+  "steps": [
+    {
+      "agent": "PlannerAgent",
+      "input": "统计今年客单价",
+      "output": {
+        "original_question": "统计今年客单价",
+        "metrics": [
+          "avg_order_value"
+        ],
+        "dimensions": [],
+        "time_range": "current_year",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 8,
+      "estimated_output_tokens": 41
+    },
+    {
+      "agent": "DomainMapperAgent",
+      "input": {
+        "original_question": "统计今年客单价",
+        "metrics": [
+          "avg_order_value"
+        ],
+        "dimensions": [],
+        "time_range": "current_year",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "avg_order_value",
+            "expression": "SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0)",
+            "description": "Average paid revenue per order."
+          }
+        ],
+        "dimensions": [],
+        "time_range": "current_year",
+        "comparisons": [],
+        "filters": {}
+      },
+      "estimated_input_tokens": 41,
+      "estimated_output_tokens": 73
+    },
+    {
+      "agent": "SQLAgent",
+      "input": {
+        "table": "mart_sales_orders",
+        "date_column": "paid_at",
+        "metrics": [
+          {
+            "name": "avg_order_value",
+            "expression": "SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0)",
+            "description": "Average paid revenue per order."
+          }
+        ],
+        "dimensions": [],
+        "time_range": "current_year",
+        "comparisons": [],
+        "filters": {}
+      },
+      "output": "SELECT\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-01-01'\nORDER BY avg_order_value DESC;",
+      "estimated_input_tokens": 73,
+      "estimated_output_tokens": 41
+    },
+    {
+      "agent": "ValidatorAgent",
+      "input": "SELECT\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-01-01'\nORDER BY avg_order_value DESC;",
+      "output": {
+        "ok": true,
+        "messages": [
+          "SQL passed read-only and domain guardrail checks."
+        ]
+      },
+      "estimated_input_tokens": 41,
+      "estimated_output_tokens": 19
+    },
+    {
+      "agent": "ExecutorAgent",
+      "input": "SELECT\n    SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0) AS avg_order_value\nFROM mart_sales_orders\nWHERE paid_at >= '2026-01-01'\nORDER BY avg_order_value DESC;",
+      "output": [
+        {
+          "avg_order_value": 38695.0
+        }
+      ],
+      "estimated_input_tokens": 41,
+      "estimated_output_tokens": 7
+    },
+    {
+      "agent": "ReportAgent",
+      "input": [
+        {
+          "avg_order_value": 38695.0
+        }
+      ],
+      "output": "本次问题为：统计今年客单价。当前统计 avg_order_value 为 38695.0。",
+      "estimated_input_tokens": 7,
+      "estimated_output_tokens": 24
+    }
+  ]
+}

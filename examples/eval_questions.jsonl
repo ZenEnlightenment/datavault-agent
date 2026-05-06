@@ -1,0 +1,5 @@
+{"question":"统计本月各区域销售额和同比变化","expected_metric":"revenue","expected_dimension":"region"}
+{"question":"统计今年各产品品类收入","expected_metric":"revenue","expected_dimension":"product_category"}
+{"question":"统计本周各渠道订单数","expected_metric":"orders","expected_dimension":"channel"}
+{"question":"看一下本月各区域表现","expected_metric":"revenue","expected_dimension":"region"}
+{"question":"统计今年客单价","expected_metric":"avg_order_value","expected_dimension":null}

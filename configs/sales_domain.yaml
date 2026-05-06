@@ -1,0 +1,31 @@
+profile_id: sales_domain_v1
+table: mart_sales_orders
+date_column: paid_at
+
+metrics:
+  revenue:
+    expression: "SUM(gmv)"
+    description: "Paid gross merchandise value after cancellations are removed."
+  orders:
+    expression: "COUNT(DISTINCT order_id)"
+    description: "Number of paid orders."
+  avg_order_value:
+    expression: "SUM(gmv) / NULLIF(COUNT(DISTINCT order_id), 0)"
+    description: "Average paid revenue per order."
+
+dimensions:
+  region:
+    column: region_name
+    description: "Sales region."
+  product_category:
+    column: category_name
+    description: "Product category."
+  channel:
+    column: channel_name
+    description: "Customer acquisition channel."
+
+allowed_filters:
+  region: region_name
+  product_category: category_name
+  channel: channel_name
+

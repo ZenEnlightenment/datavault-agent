@@ -1,0 +1,63 @@
+{
+  "summary": {
+    "cases": 5,
+    "metric_hit_rate": 1.0,
+    "dimension_hit_rate": 1.0,
+    "sql_validation_pass_rate": 1.0,
+    "avg_elapsed_ms": 60.99,
+    "total_estimated_tokens": 2701,
+    "avg_estimated_tokens": 540.2
+  },
+  "results": [
+    {
+      "question": "统计本月各区域销售额和同比变化",
+      "metric_hit": true,
+      "dimension_hit": true,
+      "validation_ok": true,
+      "row_count": 3,
+      "elapsed_ms": 1.07,
+      "estimated_tokens": 578,
+      "trace_path": "D:\\workspace\\mimo-tokens\\runs\\eval\\run_1778037709170.json"
+    },
+    {
+      "question": "统计今年各产品品类收入",
+      "metric_hit": true,
+      "dimension_hit": true,
+      "validation_ok": true,
+      "row_count": 3,
+      "elapsed_ms": 0.72,
+      "estimated_tokens": 658,
+      "trace_path": "D:\\workspace\\mimo-tokens\\runs\\eval\\run_1778037709173.json"
+    },
+    {
+      "question": "统计本周各渠道订单数",
+      "metric_hit": true,
+      "dimension_hit": true,
+      "validation_ok": true,
+      "row_count": 3,
+      "elapsed_ms": 0.95,
+      "estimated_tokens": 507,
+      "trace_path": "D:\\workspace\\mimo-tokens\\runs\\eval\\run_1778037709177.json"
+    },
+    {
+      "question": "看一下本月各区域表现",
+      "metric_hit": true,
+      "dimension_hit": true,
+      "validation_ok": true,
+      "row_count": 3,
+      "elapsed_ms": 0.63,
+      "estimated_tokens": 542,
+      "trace_path": "D:\\workspace\\mimo-tokens\\runs\\eval\\run_1778037709181.json"
+    },
+    {
+      "question": "统计今年客单价",
+      "metric_hit": true,
+      "dimension_hit": true,
+      "validation_ok": true,
+      "row_count": 1,
+      "elapsed_ms": 301.6,
+      "estimated_tokens": 416,
+      "trace_path": "D:\\workspace\\mimo-tokens\\runs\\eval\\run_1778037709485.json"
+    }
+  ]
+}

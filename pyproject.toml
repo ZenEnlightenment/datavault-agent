@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datavault-agent"
+version = "0.1.0"
+description = "A grounded multi-agent demo that turns business questions into validated SQL and analysis."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "DataVault Agent Demo" }
+]
+dependencies = [
+    "PyYAML>=6.0.1"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0"
+]
+
+[project.scripts]
+datavault = "datavault_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["datavault_agent*"]
+
